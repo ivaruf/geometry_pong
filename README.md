@@ -45,6 +45,7 @@ js/i18n.js            bokmål and English
 js/screen.js          the fullscreen plate (self-contained)
 js/update.js          service worker registration and UPDATE READY (self-contained)
 js/touch-guard.js     no text selection or long-press menu (classic script)
+js/intro.js           the opening sting (classic, self-contained, async atop <body>)
 sw.js                 opt-in-update precache
 tools/make-icons.py   the icon set; the script is the source, not the PNGs
 tools/sim-smoke.mjs   bots play a match on every shape, headless

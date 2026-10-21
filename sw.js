@@ -20,7 +20,7 @@
 // All paths are RELATIVE: the game is served from /<slug>/ and is also framed
 // by the arcade from a sibling directory.
 
-const VERSION = 'v1.2.2'; // room codes are three pictures on a keypad, like NeonFox, not typed letters
+const VERSION = 'v1.2.3'; // open on a sting: a ball adds a side with every bounce, and the octagon opens onto the start screen
 const PREFIX = 'geometry_pong-';
 const CACHE = `${PREFIX}${VERSION}`;
 
@@ -32,6 +32,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './css/style.css',
   './js/touch-guard.js',
+  './js/intro.js',
   './js/update.js',
   './js/screen.js',
   './js/main.js',

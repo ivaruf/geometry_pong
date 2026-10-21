@@ -712,6 +712,25 @@ input[type="range"]:focus-visible {
   }
 }
 
+/* ---- the opening sting ---- */
+
+/*
+ * js/intro.js, a canvas the script creates and removes. Over everything in
+ * the game, the corner plates and the cards included, because it is a
+ * curtain: for its three seconds nothing under it is meant to be reachable,
+ * and a tap anywhere on it is the skip. The crash bar is raised above it, so
+ * a boot failure is still read rather than hidden behind the void.
+ */
+#intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  touch-action: none;
+  cursor: pointer;
+}
+
 /* ---- failure ---- */
 
 #crash {
@@ -719,7 +738,8 @@ input[type="range"]:focus-visible {
   left: 12px;
   right: 12px;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-  z-index: 10;
+  /* Above the opening sting (20), so a failure is read even mid-sting. */
+  z-index: 30;
   padding: 10px 14px;
   border-radius: 4px;
   background: #3a0d16;
