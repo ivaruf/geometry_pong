@@ -219,9 +219,19 @@ guest could claim a ball, a score or a seat.
 
 ## What we accept
 
-- **No TURN.** Roughly one connection in ten will not establish (fishtank's
-  and NeonFox's estimate, not measured here). The join failure says some
-  networks cannot reach each other rather than blaming the code.
+- **TURN through Cloudflare, and a third party for the pairs that need it.**
+  Roughly one connection in ten cannot go direct (fishtank's and NeonFox's
+  estimate, not measured here). Those are relayed by Cloudflare's TURN
+  service, with credentials handed out an hour at a time by the hub's small
+  Worker (`gopher-cloud-turn`) that holds the key, so no secret sits in this
+  repo. `webrtc.js` `iceConfig()` fetches them only when a player hosts or
+  joins, and PeerJS's own connection gets the same config. The trade:
+  Cloudflare sees the IP addresses of the relayed players and how much they
+  send, never game data (it forwards ciphertext). The first 1,000 GB a month
+  are free and a match uses megabytes. If the Worker cannot be reached, it
+  falls back to STUN alone, and those few pairs still fail, which the join
+  failure says rather than blaming the code. `?relay` in the URL forces every
+  connection through TURN, for testing the relay itself.
 - **No host migration.** When the host leaves, every guest is told the room is
   closed and goes back to the lobby.
 - **The host can cheat**, because the host is authoritative. For "my kid wants

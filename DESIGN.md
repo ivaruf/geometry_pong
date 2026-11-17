@@ -306,8 +306,9 @@ thumb feels broken. So:
   events, relayed by type and id, never as words.
 - **The menu does not pause online** (hub §2): the plate opens the panel and
   your paddle stays live behind it.
-- Honest limits, as in fishtank and NeonFox: no TURN, so some pairs never
-  connect; no host migration; the host can cheat.
+- Honest limits, as in fishtank and NeonFox: no host migration; the host can
+  cheat. Pairs that cannot go direct are relayed through Cloudflare's TURN
+  (docs/P2P.md).
 
 **Bots** matter more here than in most games: they fill empty sides, take
 over dropped players, and are the whole of Solo. Three levels — they read the

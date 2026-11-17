@@ -20,7 +20,7 @@
 // All paths are RELATIVE: the game is served from /<slug>/ and is also framed
 // by the arcade from a sibling directory.
 
-const VERSION = 'v1.2.3'; // open on a sting: a ball adds a side with every bounce, and the octagon opens onto the start screen
+const VERSION = 'v1.2.4'; // online pairs that cannot go direct ride Cloudflare's TURN; the worker reads only its own cache
 const PREFIX = 'geometry_pong-';
 const CACHE = `${PREFIX}${VERSION}`;
 
@@ -117,9 +117,11 @@ self.addEventListener('fetch', (event) => {
   // Cache-first out of the current versioned precache, so every module in one
   // session comes from ONE deploy: the sim, the renderer and the menus can
   // never be from different builds. New versions arrive as a whole new cache through
-  // install/activate above, never file by file.
+  // install/activate above, never file by file. Both lookups name CACHE: a
+  // bare caches.match() searches every game's cache on this origin, and would
+  // serve ../arcade/exit.js out of the arcade's own copy.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((hit) => {
+    caches.match(request, { cacheName: CACHE, ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
       return fetch(request).then((res) => {
         if (res.ok && res.type === 'basic') {
@@ -127,7 +129,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((c) => c.put(request, copy));
         }
         return res;
-      }).catch(() => (request.mode === 'navigate' ? caches.match('./index.html') : undefined));
+      }).catch(() => (request.mode === 'navigate' ? caches.match('./index.html', { cacheName: CACHE }) : undefined));
     })
   );
 });

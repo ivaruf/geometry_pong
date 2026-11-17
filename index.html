@@ -71,7 +71,7 @@
             <input id="powerups" type="range" min="0" max="4" step="1" value="2" />
             <output id="powerups-out" for="powerups">Noe</output>
           </div>
-          <p class="how" data-i18n="start.how">Legg en finger på kanten foran deg, eller bruk ← → og A D. Sider ingen spiller på, tar en robot. Kaos er hvor mange ekstrakrefter ballen kan fange – av gir vanlig pong.</p>
+          <p class="how" data-i18n="start.how">Legg en finger på kanten foran deg, eller bruk ← → og A D. Sider ingen spiller på, tar en robot. Kaos er hvor mange ekstrakrefter ballen kan fange – av gir vanlig pong.</p>
         </div>
         <div class="doors">
           <button id="play" class="go" type="button" data-i18n="play">Spill</button>
@@ -285,6 +285,10 @@
               show(w().load + t.src + w().hint);
               return;
             }
+            // An image, stylesheet or media element that fails is a missing
+            // asset, not a broken game; only scripts and real exceptions
+            // belong on this bar.
+            if (t && t !== window && t.tagName) return;
             show(w().broke + (e.message || e.type));
           },
           true,

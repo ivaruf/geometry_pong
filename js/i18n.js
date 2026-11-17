@@ -44,7 +44,7 @@ const STRINGS = {
   nb: {
     'board.label': 'Spillebrettet',
     'start.tag': 'Pong med flere sider.',
-    'start.how': 'Legg en finger på kanten foran deg, eller bruk ← → og A D. Sider ingen spiller på, tar en robot. Kaos er hvor mange ekstrakrefter ballen kan fange – av gir vanlig pong.',
+    'start.how': 'Legg en finger på kanten foran deg, eller bruk ← → og A D. Sider ingen spiller på, tar en robot. Kaos er hvor mange ekstrakrefter ballen kan fange – av gir vanlig pong.',
     'sides': 'Sider',
     'firstTo': 'Først til',
     'play': 'Spill',
@@ -147,7 +147,7 @@ const STRINGS = {
   en: {
     'board.label': 'The playing field',
     'start.tag': 'Pong with more sides.',
-    'start.how': 'Put a finger on the edge in front of you, or use ← → and A D. A robot plays any side nobody takes. Chaos is how many power-ups the ball can catch – off is plain pong.',
+    'start.how': 'Put a finger on the edge in front of you, or use ← → and A D. A robot plays any side nobody takes. Chaos is how many power-ups the ball can catch – off is plain pong.',
     'sides': 'Sides',
     'firstTo': 'First to',
     'play': 'Play',
