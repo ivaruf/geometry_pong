@@ -99,13 +99,17 @@ export function createInput(canvas, view) {
   });
   canvas.addEventListener('pointerup', (e) => release(e.pointerId));
   canvas.addEventListener('pointercancel', (e) => release(e.pointerId));
+  canvas.addEventListener('lostpointercapture', (e) => release(e.pointerId));
 
   addEventListener('keydown', (e) => {
     if (!live || !KEY_CODES.includes(e.code)) return;
-    // A focused field keeps its arrows. Online a focused button does not:
-    // the menu panel does not pause there (hub §2), so its buttons may hold
-    // focus while the paddle must still answer the keys.
-    if (e.target && e.target.closest && e.target.closest(only ? 'input, textarea' : 'input, button, textarea')) return;
+    // A focused field keeps its arrows; a focused button does not. Online the
+    // menu panel does not pause (hub §2), so its buttons may hold focus while
+    // the paddle answers. Locally a run in play has no panel open, so a
+    // focused button is a corner plate just clicked: drop its focus (as
+    // starswing does) so the keys are the paddles' alone.
+    if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
+    if (!only && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     keys.add(e.code);
     e.preventDefault();
   });

@@ -69,6 +69,9 @@ export async function joinSession({ code }) {
     closed = true;
     clearInterval(pinger);
     session.started = false;
+    // A refused or abandoned guest lets go of its connection and broker peer.
+    channel.close();
+    joined.close?.();
     session.onClosed?.(why);
   };
 

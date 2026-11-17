@@ -20,7 +20,7 @@
 // All paths are RELATIVE: the game is served from /<slug>/ and is also framed
 // by the arcade from a sibling directory.
 
-const VERSION = 'v1.2.4'; // online pairs that cannot go direct ride Cloudflare's TURN; the worker reads only its own cache
+const VERSION = 'v1.2.5'; // a clicked plate no longer freezes the paddles, a wrong code lets go of the broker, offline keeps the way out
 const PREFIX = 'geometry_pong-';
 const CACHE = `${PREFIX}${VERSION}`;
 
@@ -129,7 +129,10 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((c) => c.put(request, copy));
         }
         return res;
-      }).catch(() => (request.mode === 'navigate' ? caches.match('./index.html', { cacheName: CACHE }) : undefined));
+      }).catch(() => (request.mode === 'navigate'
+        ? caches.match('./index.html', { cacheName: CACHE })
+        // Offline only, any cache on the origin: ../arcade/exit.js is not precached here, and the arcade's copy is the way out.
+        : caches.match(request)));
     })
   );
 });
