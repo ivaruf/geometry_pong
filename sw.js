@@ -20,7 +20,7 @@
 // All paths are RELATIVE: the game is served from /<slug>/ and is also framed
 // by the arcade from a sibling directory.
 
-const VERSION = 'v1.2.6'; // the start card fits a 322px phone: rows shrink, captions stand above them, doors side by side on a short screen
+const VERSION = 'v1.2.7'; // a new version is taken on open, not on the visit after (arcade/update-on-open.js)
 const PREFIX = 'geometry_pong-';
 const CACHE = `${PREFIX}${VERSION}`;
 
