@@ -20,7 +20,7 @@
 // All paths are RELATIVE: the game is served from /<slug>/ and is also framed
 // by the arcade from a sibling directory.
 
-const VERSION = 'v1.2.5'; // a clicked plate no longer freezes the paddles, a wrong code lets go of the broker, offline keeps the way out
+const VERSION = 'v1.2.6'; // the start card fits a 322px phone: rows shrink, captions stand above them, doors side by side on a short screen
 const PREFIX = 'geometry_pong-';
 const CACHE = `${PREFIX}${VERSION}`;
 

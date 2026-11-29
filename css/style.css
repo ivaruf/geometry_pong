@@ -163,6 +163,7 @@ textarea,
   overflow: auto; /* a safety net on very short screens, not the plan */
   padding: 22px 22px 18px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-content: start;
   background: var(--glass);
@@ -221,11 +222,15 @@ h2 {
 
 .setup {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
+/* minmax(0, 1fr), never a bare 1fr: a bare one cannot shrink below its row's
+   own minimum, and seven side pills beside the caption are wider than a 322px
+   phone's card (2026-11-29), which pushed every row past its right edge. */
 .row {
   display: grid;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: 84px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
 }
@@ -245,7 +250,7 @@ h2 {
 /* The Kaos slider shares the setup rows' caption gutter; its words
    ("Maks", "A bit") get a column of their own on the right. */
 .slider-row {
-  grid-template-columns: 84px 1fr 5ch;
+  grid-template-columns: 84px minmax(0, 1fr) 5ch;
 }
 .slider-row output {
   text-align: right;
@@ -424,6 +429,7 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
+  min-width: 0; /* its own ~130px minimum would hold the row open */
   height: 32px;
   background: transparent;
   cursor: pointer;
@@ -621,6 +627,51 @@ input[type="range"]:focus-visible {
 }
 
 /* ---- a sideways phone: two columns, nothing scrolls ---- */
+
+/* ---- a short or narrow phone standing up ----
+   The owner's phone gives the page 322 x 616 (2026-11-29). Below 360px wide
+   the captions stand above their rows, so seven side pills stay a finger wide
+   rather than 20px; below 700px tall the card clears the corner at the top
+   only (the bottom has no corner) and gets shorter: a smaller wordmark, no
+   tagline under it, and the two doors side by side. */
+@media (orientation: portrait) and (max-width: 360px) {
+  .card {
+    width: calc(100% - 16px);
+    padding: 16px 14px 14px;
+    gap: 12px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .slider-row {
+    grid-template-columns: minmax(0, 1fr) 5ch;
+  }
+  .slider-row .cap {
+    grid-column: 1 / -1;
+  }
+  .seg {
+    gap: 4px;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .card {
+    top: calc(50% + (var(--tap) + 24px) / 2);
+    max-height: calc(100% - (var(--tap) + 24px) - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  .wordmark span {
+    font-size: 2.6rem;
+  }
+  .start .tag {
+    display: none;
+  }
+  .start .doors {
+    grid-template-columns: 1fr 1fr;
+  }
+  .start .doors > :not(#play):not(#online-btn) {
+    grid-column: 1 / -1;
+  }
+}
 
 @media (orientation: landscape) and (max-height: 500px) {
   /* The corner takes the top right only, so the card keeps clear of it on
