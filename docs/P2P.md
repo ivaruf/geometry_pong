@@ -32,7 +32,7 @@ A guest is authoritative for exactly one thing, and only provisionally: where
 **its own paddle** is. See the next section.
 
 The room's rules — sides, first to, Kaos — are the host's start-screen rows at
-the moment it pressed Create room. They travel to each guest as three numbers
+the moment it pressed Online or Create room. They travel to each guest as three numbers
 (never words, so each screen says them in its own language) and are printed in
 the lobby.
 
@@ -175,6 +175,24 @@ no Restart, and its match-over card no Play again: starting is the host's, and
 a button that does nothing is worse than none. A tab put in the background
 does not pause either; the host's worker keeps the match running.
 
+## Quick join
+
+The Online button asks nothing: it walks three open rooms with fixed, unseen
+names (`quick-1` to `quick-3`, `js/net/quick.js`, NeonFox's) and tries to claim
+each one's id at the broker. Claimed means this device hosts; taken means it
+joins; full or silent means the next room. The broker allows one holder per id,
+so two people pressing at once cannot both become the host. A match already
+running is joined there and then, on a robot's side.
+The room plays by its host's start-screen rows, so a two-sided room is full at
+two and the third person opens the next one.
+
+Picture codes are unchanged, behind "Play with a code", and are the way to a
+private game: anybody at all can land in an open room, and a WebRTC peer can
+see the other's IP address. Quick join needs the broker, since nothing else can
+say who holds a room; without one the card says so. A host whose phone slept
+alone, and whose room somebody else has opened since, goes and joins them.
+`node tools/quick-smoke.mjs` runs the walk against a pretend broker.
+
 ## Signalling
 
 Three tiers, tried in order: a `<meta name="signal-url">` relay, then the
@@ -198,7 +216,7 @@ could host but never join.
 sees room codes and connection metadata and never game data. If it is down,
 no new rooms open; rooms already connected are untouched, because it carries
 no game traffic. It drops a peer whose heartbeat stops — a locked screen is
-enough — so the host reclaims its code on `disconnected` and on a five-second
+enough — so the host reclaims its code on waking and on a five-second
 beat, and the lobby says when the code is not reachable rather than assuming.
 
 Room codes are three pictures out of NeonFox's twelve (1,728 codes),
@@ -265,7 +283,8 @@ guest could claim a ball, a score or a seat.
 
 ```
 js/net/protocol.js     message types, the frame and position codecs, every validator
-js/net/codes.js        four-letter room codes
+js/net/codes.js        three-picture room codes
+js/net/quick.js        the open rooms behind the Online button
 js/net/webrtc.js       RTCPeerConnection, the two lanes, two signalling transports
 js/net/rendezvous.js   the three tiers, and PeerJS as a signalling pipe
 js/net/host-worker.js  the Match, off the page
@@ -274,4 +293,5 @@ js/net/guest.js        position out, frames and events in, the ping
 js/net/shadow.js       a Match fed from the wire; your paddle, extrapolated balls
 js/lobby.js            the Online card
 tools/net-smoke.mjs    the codec, headless, and the measurements above
+tools/quick-smoke.mjs  the walk through the open rooms
 ```

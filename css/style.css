@@ -591,7 +591,7 @@ input[type="range"]:focus-visible {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 6px;
 }
 .seat {
@@ -622,8 +622,9 @@ input[type="range"]:focus-visible {
   border-color: var(--c);
   box-shadow: inset 0 0 0 1px var(--c);
 }
-#online-back {
-  margin-top: 4px;
+/* An open room has no code to show, only its rules if it has any. */
+#online-room.open .room-code-block > :not(.rules) {
+  display: none;
 }
 
 /* ---- a sideways phone: two columns, nothing scrolls ---- */
@@ -717,8 +718,8 @@ input[type="range"]:focus-visible {
      step is showing down the right — the code and the seats side by side
      when the room is open, since that is the tallest step. */
   .online {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "head step" "status step" "back step";
+    grid-template-columns: 2fr 3fr;
+    grid-template-areas: "head step" "status step" "codes step" "back step";
     align-items: center;
   }
   .online-head {
@@ -732,6 +733,9 @@ input[type="range"]:focus-visible {
   }
   #online-back {
     grid-area: back;
+  }
+  #room-codes {
+    grid-area: codes;
   }
   .code-row.hero .code-slot {
     width: 62px;
@@ -752,6 +756,8 @@ input[type="range"]:focus-visible {
   }
   .seat {
     padding: 4px 8px;
+    gap: 6px;
+    font-size: 0.8rem;
   }
   .go,
   .seg-btn {

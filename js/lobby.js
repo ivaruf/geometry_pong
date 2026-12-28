@@ -7,6 +7,10 @@
  * §8, "Room codes are pictures"). Three steps of one card (index.html
  * #online), one showing at a time:
  *
+ * ONLINE OPENS IN AN OPEN ROOM (js/net/quick.js), with whoever else pressed it:
+ * the room step without a code. The other steps are for a private game, one
+ * button away as "Play with a code".
+ *
  *   choose   Create room / Join, over the rules a room made here will play
  *            by — the start screen's own rows, read when the room is made
  *   code     the keypad: three slots that fill as pictures are tapped, the
@@ -16,17 +20,18 @@
  *            player's colour. Play for the host; a guest is told it waits.
  *
  * BACK IS ONE STEP (hub §2): code -> choose, room -> leave the room ->
- * choose, choose -> the start screen. Escape is the same button (main.js).
+ * choose, choose -> the open room, open room -> the start screen. Escape is the same button (main.js).
  *
  * TWO LANGUAGES, LIVE. Every line this file writes is kept as a key and its
  * arguments and said again on `arcade:lang`; what the net code reports
  * arrives as keys too (js/i18n.js said()), never a sentence off the wire.
  */
 
-import { t } from './i18n.js';
+import { t, said } from './i18n.js';
 import { COLORS } from './sim.js';
 import { hostSession } from './net/host.js';
 import { joinSession } from './net/guest.js';
+import { findRoom } from './net/quick.js';
 import { SYMBOLS, CODE_LENGTH, codeIcons } from './net/codes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +41,7 @@ export function createLobby({ ui, rules, onBegin, onLobby, onEvents, onClosed })
   const steps = { choose: $('online-choose'), code: $('online-code'), room: $('online-room') };
   let entered = []; // symbol names tapped so far on the keypad
   let step = 'choose';
+  let quick = false; // the room is one of the open ones: no code to show
   let session = null;
   let pending = 0; // bumped on every Back, so a late-arriving session is let go
   let status = null; // { key, args, warn }
@@ -57,14 +63,18 @@ export function createLobby({ ui, rules, onBegin, onLobby, onEvents, onClosed })
   function paint() {
     for (const [k, el] of Object.entries(steps)) el.hidden = k !== step;
     const tag = $('online-tag');
-    tag.textContent = t(step === 'code' ? 'online.joinTag' : step === 'room' ? 'online.roomTag' : 'online.tag');
+    tag.textContent = t(step === 'code' ? 'online.joinTag' : step === 'room' ? quick ? 'online.openTag' : 'online.roomTag' : 'online.tag');
     $('online-rules').textContent = rulesText(rules());
-    if (step === 'room' && session) {
-      paintSlots($('room-code'), codeIcons(session.code));
-      $('room-code').setAttribute('aria-label', codeWords(session.code));
-      $('room-words').textContent = codeWords(session.code);
-      $('room-rules').textContent = session.rules ? rulesText(session.rules) : '';
-      $('room-start').hidden = session.kind !== 'host';
+    $('room-codes').hidden = step !== 'room' || !quick;
+    if (step === 'room') {
+      steps.room.classList.toggle('open', quick);
+      if (session && !quick) {
+        paintSlots($('room-code'), codeIcons(session.code));
+        $('room-code').setAttribute('aria-label', codeWords(session.code));
+        $('room-words').textContent = codeWords(session.code);
+      }
+      $('room-rules').textContent = session?.rules ? rulesText(session.rules) : '';
+      $('room-start').hidden = session?.kind !== 'host';
       paintSeats();
     }
     if (step === 'code') paintPad();
@@ -153,7 +163,7 @@ export function createLobby({ ui, rules, onBegin, onLobby, onEvents, onClosed })
       if (session !== s) return;
       dropSession();
       onClosed();
-      go('choose');
+      go(quick ? 'room' : 'choose');
       setStatus(why || 'why.hostLeft', [], true);
     };
   }
@@ -162,6 +172,41 @@ export function createLobby({ ui, rules, onBegin, onLobby, onEvents, onClosed })
     unwatch?.();
     unwatch = null;
     session = null;
+  }
+
+  /* Into an open room, as its host or its guest, whichever it needs. */
+  async function quickGame() {
+    quick = true;
+    const token = ++pending;
+    const cancelled = () => token !== pending;
+    setStatus('status.quick');
+    go('room');
+    try {
+      const s = await findRoom({
+        host: (room) => hostSession({ ...rules(), room }),
+        join: (code) => joinSession({ code, quick: true }),
+        cancelled,
+      });
+      if (cancelled()) return s?.leave();
+      if (!s) throw said('err.quickFull');
+      adopt(s);
+      setStatus(s.kind === 'host' ? 'status.broker' : 'online.guestWait');
+      // Let in while a match was running, and it began before adopt().
+      if (s.started) return onBegin(s);
+      paint();
+      unwatch = s.watch?.((health) => {
+        if (session !== s) return;
+        if (health.reachable) setStatus('status.broker');
+        // This device slept, the broker let the room go, and somebody else has
+        // opened it since. With nobody in ours, theirs is the one to be in.
+        else if (health.note === 'err.codeTaken' && !s.started && !s.roster.some((r) => r.who === 'guest')) {
+          leave();
+          quickGame();
+        } else setStatus('err.quickAway', [], true);
+      });
+    } catch (e) {
+      if (!cancelled()) sayError(e);
+    }
   }
 
   async function host() {
@@ -217,6 +262,12 @@ export function createLobby({ ui, rules, onBegin, onLobby, onEvents, onClosed })
     }
   }
 
+  $('room-codes').addEventListener('click', () => {
+    leave();
+    quick = false;
+    setStatus(null);
+    go('choose');
+  });
   $('online-host').addEventListener('click', host);
   $('online-join').addEventListener('click', () => {
     entered = [];
@@ -227,13 +278,15 @@ export function createLobby({ ui, rules, onBegin, onLobby, onEvents, onClosed })
   $('room-start').addEventListener('click', () => session && session.startMatch && session.startMatch());
   $('online-back').addEventListener('click', back);
 
-  /* One step back; from the first step, the start screen. */
+  /* One step back; from an open room, the start screen. */
   function back() {
     if (step === 'code') {
       pending++;
       setStatus(null);
       go('choose');
-    } else if (step === 'room') {
+    } else if (step === 'choose') {
+      quickGame();
+    } else if (!quick) {
       leave();
       setStatus(null);
       go('choose');
@@ -250,13 +303,11 @@ export function createLobby({ ui, rules, onBegin, onLobby, onEvents, onClosed })
 
   return {
     open() {
-      setStatus(null);
-      go('choose');
+      quickGame();
     },
     /* After a match, back to the room with everyone still in it. */
     showRoom() {
-      if (!session) return go('choose');
-      go('room');
+      go(session || quick ? 'room' : 'choose');
     },
     back,
     leave,

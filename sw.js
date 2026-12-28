@@ -20,7 +20,7 @@
 // All paths are RELATIVE: the game is served from /<slug>/ and is also framed
 // by the arcade from a sibling directory.
 
-const VERSION = 'v1.2.7'; // a new version is taken on open, not on the visit after (arcade/update-on-open.js)
+const VERSION = 'v1.3.0'; // quick join: Online goes straight into an open room (js/net/quick.js)
 const PREFIX = 'geometry_pong-';
 const CACHE = `${PREFIX}${VERSION}`;
 
@@ -44,6 +44,7 @@ const ASSETS = [
   './js/i18n.js',
   './js/lobby.js',
   './js/net/protocol.js',
+  './js/net/quick.js',
   './js/net/codes.js',
   './js/net/webrtc.js',
   './js/net/rendezvous.js',

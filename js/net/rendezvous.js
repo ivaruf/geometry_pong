@@ -204,8 +204,12 @@ const waitFor = (peer, ms, onError) =>
     setTimeout(() => reject(said("err.timeout")), ms);
   });
 
-/* Take the code the host was given and start listening for guests. */
-export async function hostRendezvous(code, onPeer) {
+/* Take the code the host was given and start listening for guests. `claim` is
+ * quick.js's: hold the id at the broker or throw, because a room opened on a
+ * lesser tier would be a second room with the same name.
+ * shortcut: a relay of your own cannot say a room is taken, so quick join
+ * needs the broker; teach the relay to answer if one is ever configured. */
+export async function hostRendezvous(code, onPeer, { claim = false } = {}) {
   const relay = configuredRelay();
   if (relay) {
     const signalling = relaySignalling(code, relay);
@@ -259,7 +263,10 @@ export async function hostRendezvous(code, onPeer) {
         /* The next beat tries again. */
       }
     };
-    peer.on("disconnected", revive);
+    // Left to the beat, never at once: when somebody else holds the id, PeerJS
+    // disconnects again on every try, and answering that directly would ask
+    // the public broker as fast as it can say no.
+    peer.on("disconnected", () => report(false, "err.reopening"));
     peer.on("open", () => report(true, "")); // emitted again on every reconnect
     peer.on("error", (error) =>
       report(
@@ -291,6 +298,7 @@ export async function hostRendezvous(code, onPeer) {
   } catch (error) {
     // A peer that never opened still holds a broker socket and a heartbeat.
     peer?.destroy();
+    if (claim) throw error;
     // Offline or blocked: still useful for two tabs on this device, and the
     // lobby says exactly that rather than failing silently.
     const signalling = broadcastSignalling(code);
@@ -300,8 +308,9 @@ export async function hostRendezvous(code, onPeer) {
 }
 
 /* Join the game behind a code. Resolves with a channel, or throws with a
- * message worth showing to a person. */
-export async function joinRendezvous(code) {
+ * message worth showing to a person. `patience` is how long a host may take to
+ * pick up. */
+export async function joinRendezvous(code, { patience = 20000 } = {}) {
   const relay = configuredRelay();
   if (relay) {
     const signalling = relaySignalling(code, relay);
@@ -363,7 +372,7 @@ export async function joinRendezvous(code) {
             : said("err.noReach", error.type),
         ),
       );
-      setTimeout(() => reject(said("err.noAnswer")), 20000);
+      setTimeout(() => reject(said("err.noAnswer")), patience);
     });
   } catch (error) {
     // A wrong code must not leave its broker socket and heartbeat behind.

@@ -30,8 +30,15 @@ import { said } from '../i18n.js';
 const REFUSALS = { version: 'why.version', full: 'why.full' };
 const SEND_EVERY = 15; // ms: about sixty positions a second, whatever the screen's rate
 
-export async function joinSession({ code }) {
-  const parsed = parseCode(code);
+/* How long an open room gets to pick up, and then to let us in, before
+ * quick.js tries the next. A sleeping host still holds its name for a while. */
+const QUICK_MS = 8000;
+
+/* `quick`: the code is one of quick.js's rooms, and this only resolves once
+ * the host has let us in. It throws the refusal instead, so the walk can go
+ * on to the next room. */
+export async function joinSession({ code, quick = false }) {
+  const parsed = quick ? code : parseCode(code);
   if (!parsed) throw said('err.notCode');
 
   const session = {
@@ -59,12 +66,17 @@ export async function joinSession({ code }) {
   let lastSent = 0;
   let closed = false;
 
-  const joined = await joinRendezvous(parsed);
+  const joined = await joinRendezvous(parsed, quick ? { patience: QUICK_MS } : {});
   session.mode = joined.mode;
   session.why = joined.why ?? null;
   const channel = joined.channel;
 
+  // Settled by the host's first answer: null for welcome, else the reason key.
+  let answer;
+  const answered = new Promise((resolve) => (answer = resolve));
+
   const close = (why) => {
+    answer(why);
     if (closed) return;
     closed = true;
     clearInterval(pinger);
@@ -113,6 +125,7 @@ export async function joinSession({ code }) {
     switch (value.t) {
       case MSG.WELCOME:
         takeRoster(value);
+        answer(null);
         session.onStatus?.('status.in');
         break;
       case MSG.ROSTER:
@@ -190,5 +203,13 @@ export async function joinSession({ code }) {
 
   channel.send({ t: MSG.HELLO, v: NET_VERSION });
   ping();
+  if (quick) {
+    setTimeout(answer, QUICK_MS, 'err.noAnswer');
+    const no = await answered;
+    if (no) {
+      close(no);
+      throw said(no);
+    }
+  }
   return session;
 }

@@ -46,8 +46,8 @@ function spreadOrder(count) {
   return taken;
 }
 
-export async function hostSession({ sides, target, power }) {
-  const code = newCode();
+export async function hostSession({ sides, target, power, room = null }) {
+  const code = room ?? newCode(); // `room`: one of quick.js's open rooms
   // A Match only to read the shape off: how many seats, how long each side.
   const probe = new Match(sides, target);
   const order = spreadOrder(probe.players.length);
@@ -263,7 +263,7 @@ export async function hostSession({ sides, target, power }) {
   /* ------------------------------------------------------------- start --- */
 
   session.roster = rosterList();
-  rendezvous = await hostRendezvous(code, onPeer);
+  rendezvous = await hostRendezvous(code, onPeer, { claim: !!room });
   session.mode = rendezvous.mode;
   session.why = rendezvous.why ?? null;
   session.watch = rendezvous.watch ?? null;
